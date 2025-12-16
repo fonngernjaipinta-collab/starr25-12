@@ -1,0 +1,392 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Starlight Wish Jar</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<link href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+
+body{
+  font-family:'Inter',sans-serif;
+  height:100vh;
+  overflow:hidden;
+  background:
+    radial-gradient(circle at top,#3b3fa5,#1b1c4d 55%,#0b0b1a);
+  color:white;
+}
+
+/* ===== LOCK SCREEN ===== */
+.lock-screen{
+  position:fixed;
+  inset:0;
+  background:radial-gradient(circle at top,#2b2f8a,#0b0b1a 70%);
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  justify-content:center;
+  z-index:999;
+}
+
+.lock-card{
+  background:rgba(255,255,255,.05); /* โหลใสขึ้น */
+  backdrop-filter:blur(18px);
+  padding:28px;
+  border-radius:28px;
+  text-align:center;
+  box-shadow:0 30px 80px rgba(0,0,0,.45);
+  width: max-content;
+}
+
+.lock-card h2{
+  font-family:'Great Vibes',cursive;
+  font-size:2.4rem;
+  margin-bottom:14px;
+}
+
+.dots{
+  display:flex;
+  justify-content:center;
+  gap:10px;
+  margin-bottom:18px;
+}
+.dot{
+  width:12px;
+  height:12px;
+  border-radius:50%;
+  background:rgba(255,255,255,.25);
+}
+.dot.filled{background:white}
+
+.keypad-grid{
+  display:grid;
+  grid-template-columns:repeat(3,64px);
+  grid-template-rows:repeat(4,64px);
+  gap:12px;
+  justify-content:center;
+  align-items:center;
+}
+
+.keypad-grid button{
+  height:64px;
+  border-radius:50%;
+  border:none;
+  font-size:1.2rem;
+  cursor:pointer;
+  background:rgba(255,255,255,.85);
+  color:#333;
+}
+.keypad-grid button:active{transform:scale(.95)}
+
+.close-btn{
+  font-size:1.2rem;
+  border-radius:50%;
+  border:none;
+  background:rgba(255,255,255,.85);
+  color:#333;
+  cursor:pointer;
+}
+
+/* ===== HEADER ===== */
+.header{
+  position:absolute;
+  top:40px;
+  width:100%;
+  text-align:center;
+  z-index:5;
+}
+.header h1{
+  font-family:'Great Vibes',cursive;
+  font-size:2.8rem;
+  letter-spacing:.06em;
+  white-space:nowrap;
+  color:white;
+  text-shadow:0 0 12px rgba(255,255,255,.45),0 0 32px rgba(255,255,255,.25);
+}
+.header p{font-size:.95rem;opacity:.85}
+
+/* ===== BACKGROUND STARS ===== */
+.sky-star{
+  position:fixed;
+  width:2px;
+  height:2px;
+  background:white;
+  border-radius:50%;
+  opacity:.35;
+  animation:twinkle ease-in-out infinite;
+}
+@keyframes twinkle{0%,100%{opacity:.25}50%{opacity:1}}
+
+/* ===== STAR RAIN ===== */
+.star-rain{
+  position:fixed;
+  top:-25vh;
+  width:2px;
+  height:140px;
+  background:linear-gradient(to bottom,rgba(255,255,255,0),rgba(255,240,200,.8),rgba(255,255,255,0));
+  filter:blur(1px);
+  pointer-events:none;
+  animation:rain linear forwards;
+}
+@keyframes rain{to{transform:translateY(160vh);opacity:0}}
+
+/* ===== JAR ===== */
+.jar-wrap{
+  height:100vh;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  flex-direction:column;
+  position:relative;
+  z-index:10;
+}
+
+.jar{
+  position:relative;
+  width:260px;
+  height:380px;
+  border:3px solid rgba(255,255,255,.85);
+  border-radius:32px 32px 46px 46px;
+  background:rgba(255,255,255,.18);
+  backdrop-filter:blur(18px);
+  box-shadow:0 40px 80px rgba(255,180,220,.45),inset 0 0 30px rgba(255,255,255,.25);
+  overflow:hidden;
+}
+
+.jar::before{
+  content:'';
+  position:absolute;
+  top:-14px;
+  left:50%;
+  transform:translateX(-50%);
+  width:270px;
+  height:28px;
+  border-radius:20px;
+  background:linear-gradient(to bottom,#fff,#ffdcea);
+  box-shadow:0 10px 18px rgba(0,0,0,.25);
+  z-index:4;
+}
+
+.lid{
+  position:absolute;
+  top:-82px;
+  left:50%;
+  transform:translateX(-50%);
+  width:250px;
+  height:70px;
+  background:linear-gradient(to bottom,#fff,#ffe6f0,#ffb7d5);
+  border-radius:36px;
+  border:3px solid rgba(255,255,255,.85);
+  box-shadow:0 26px 44px rgba(0,0,0,.35),inset 0 8px 12px rgba(255,255,255,.95);
+  z-index:6;
+}
+
+/* ===== STARS ===== */
+.star{position:absolute;width:44px;height:44px;cursor:pointer}
+.star::after{
+  content:'';
+  position:absolute;
+  inset:-32px;
+  border-radius:50%;
+  background:radial-gradient(circle,var(--c),rgba(255,255,255,.25),transparent 72%);
+  filter:blur(18px);
+}
+.star svg{
+  width:100%;
+  height:100%;
+  fill:white;
+  filter:drop-shadow(0 0 12px var(--c)) drop-shadow(0 0 28px var(--c));
+}
+
+.shake-btn{
+  margin-top:26px;
+  padding:10px 26px;
+  border-radius:22px;
+  border:none;
+  background:#ffd6e6;
+  color:#b85c87;
+  cursor:pointer;
+}
+
+/* ===== OVERLAY ===== */
+.overlay{
+  position:fixed;
+  inset:0;
+  background:rgba(10,10,35,.65);
+  backdrop-filter:blur(14px);
+  display:none;
+  align-items:center;
+  justify-content:center;
+  flex-direction:column;
+  z-index:20;
+}
+.overlay.active{display:flex}
+.card{
+  padding:34px;
+  border-radius:28px;
+  background:white;
+  color:#c06a8f;
+  font-weight:700;
+  text-align:center;
+}
+.back{margin-top:16px;cursor:pointer}
+</style>
+</head>
+
+<body>
+
+<!-- 🔒 LOCK SCREEN -->
+<div class="lock-screen" id="lock">
+  <div class="lock-card">
+    <h2>Wish Locked</h2>
+    <div class="dots" id="dots">
+      <div class="dot"></div><div class="dot"></div><div class="dot"></div><div class="dot"></div>
+    </div>
+    <div class="keypad-grid">
+      <button onclick="press(1)">1</button>
+      <button onclick="press(2)">2</button>
+      <button onclick="press(3)">3</button>
+      <button onclick="press(4)">4</button>
+      <button onclick="press(5)">5</button>
+      <button onclick="press(6)">6</button>
+      <button onclick="press(7)">7</button>
+      <button onclick="press(8)">8</button>
+      <button onclick="press(9)">9</button>
+      <div></div>
+      <button onclick="press(0)">0</button>
+      <button class="close-btn" onclick="resetLock()">×</button>
+    </div>
+  </div>
+</div>
+
+<!-- 🎵 MUSIC -->
+<audio id="bgm" loop>
+  <source src="starlight.mp3" type="audio/mpeg">
+</audio>
+
+<div class="header">
+  <h1>Starlight Wish Jar</h1>
+  <p>Tap on a star to discover what’s inside</p>
+</div>
+
+<script>
+/* ===== LOCK LOGIC ===== */
+const code="2512";
+let input="";
+const dots=document.querySelectorAll('.dot');
+function press(n){
+  if(input.length>=4)return;
+  input+=n;
+  dots[input.length-1].classList.add('filled');
+  if(input.length===4){
+    if(input===code){
+      document.getElementById('lock').style.display='none';
+      document.getElementById('bgm').play();
+    }else{
+      input="";
+      dots.forEach(d=>d.classList.remove('filled'));
+    }
+  }
+}
+function resetLock(){
+  input="";
+  dots.forEach(d=>d.classList.remove('filled'));
+}
+</script>
+
+<script>
+/* background stars */
+for(let i=0;i<240;i++){
+  const s=document.createElement('div');
+  s.className='sky-star';
+  s.style.left=Math.random()*100+'vw';
+  s.style.top=Math.random()*100+'vh';
+  s.style.animationDuration=(3+Math.random()*6)+'s';
+  document.body.appendChild(s);
+}
+
+/* star rain */
+setInterval(()=>{
+  for(let i=0;i<2;i++){
+    const r=document.createElement('div');
+    r.className='star-rain';
+    r.style.left=Math.random()*100+'vw';
+    r.style.animationDuration=(20+Math.random()*20)+'s';
+    document.body.appendChild(r);
+    setTimeout(()=>r.remove(),45000);
+  }
+},1400);
+</script>
+
+<div class="jar-wrap">
+  <div class="jar" id="jar"><div class="lid"></div></div>
+  <button class="shake-btn" id="shakeBtn">Shake the Jar</button>
+</div>
+
+<div class="overlay" id="overlay">
+  <div class="card" id="card"></div>
+  <div class="back" onclick="overlay.classList.remove('active')">Back</div>
+</div>
+
+<script>
+/* ===== JAR ===== */
+const jar=document.getElementById('jar');
+const colors=[
+ '#ff9aa2','#ffb7b2','#ffdac1','#e2f0cb','#b5ead7',
+ '#c7ceea','#f3c4fb','#fde2e4','#bee1e6','#f0efeb',
+ '#ffd1dc','#e6c7ff','#caffbf','#9bf6ff','#ffc6ff',
+ '#fdffb6','#bdb2ff','#a0c4ff','#ffc8dd','#d0f4de'
+];
+const wishes=[
+"ขอให้เธอยิ้มได้ในทุก ๆ วัน มีความสุขในทุก ๆ ปี",
+"ไม่ว่าคนอื่นจะมองเธอยังไง\nแต่ในวันที่เธอประสบความสำเร็จ\nเค้าจะภูมิใจเสมอเลย",
+"ขอให้เธอไม่มีฝนตกในใจ\nขอให้มีแต่ฝนดาวตก\nที่มีแต่ความหวัง แล้วก็ความสุข",
+"อิงเป็นเหมือนดาว\nที่ส่องสว่างที่สุดในจักรวาลเลยนะ\nในสายตาฝน",
+"ไม่ว่าวันไหนเธอจะร้องไห้\nขอให้รู้ว่าเธอกลับมาให้เค้าปลอบได้เสมอนะ",
+"วันไหนที่เธอไม่รู้จะพูดคุยกับใคร\nเค้าจะเป็นคนนั้น\nคนที่เธอสามารถพูดคุยได้ทุกเรื่อง",
+"วันนี้กินข้าวแล้วอร่อยมั้ยนะ\nเค้าขออวยพรให้เธอกินข้าวแล้วอร่อยแบบนี้ไปตลอดนะ",
+"อิงว่าดาวดวงไหนสว่างที่สุดหรอ\nเค้าว่าน่าจะเป็นเธอ",
+"ยิ้มรึยังวันนี้ ถ้าไม่ยิ้ม\nก็ยิ้มเร็ว ๆ อยากเห็นรอยยิ้มจะแย่แล้วเนี่ย",
+"เค้ารักเธอมากเลย\nรักมาก ๆ เธอคือหนึ่งเดียวในใจ",
+"วันนี้ฟังเพลงรึยัง\nเพลงเศร้าหรือเพลงรักน่ะ\nเค้าอยากให้เธอฟังเพลงรักนะ\nจะได้สดใสทุก ๆ วัน",
+"ไม่รู้ว่าอนาคตมันจะเป็นยังไง\nแต่ตอนนี้เค้ารักเธอมากๆเลย",
+"ดวงดาวทั้งหมดที่ตกจากฟ้า\nเค้าขออวยพรให้เธอหมดเลยนะ",
+"กลางคืนฝันถึงเธอบ่อยก็จริง\nแต่เค้าอยากตื่นขึ้นมาคุยกับเธอมากกว่า\nรีบๆตื่นได้แล้ว อย่ามัวแต่นอนดึกตื่นสาย",
+"อยากให้เธอนอนให้เป็นเวลาหน่อยนะไออ้วน\nเค้าเป็นห่วงมากๆเลย",
+"ทุกการกระทำที่ทำให้เธอ ฉันเต็มใจ\nไม่รู้ว่าเธอคิดแบบไหนในตอนนี้\nแต่ฉันนั้นรักเธอมากยิ่งกว่าใคร\n- I love you a latte ( The Ge) -",
+"หากว่าเธอนั้นเคยลองสังเกต\nฉันอธิษฐานดาวทุกดวงเรื่องเธอ\nอยากขอให้ดาวทุกดวงบนฟ้า\nอย่าให้ใครพรากเธอไปไหน\n- ฝนดาวตก (TYTAN) -",
+"ขอบคุณที่ยังอยู่กับเค้าถึงตอนนี้นะอ้วน\nขอบคุณจริง ๆ",
+"อย่ามัวแต่มีเรื่องเศร้าในชีวิตนะเธอ\nมีความสุขให้กับชีวิตเยอะๆ\nเช่น การคุยกับเค้าไง",
+"อ่านครบทุกดวงรึยังนะ\nถ้าครบทุกดวงแล้ว\nจำไว้เลยนะเว้ย\nว่าเค้าน่ะ รักเธอมาก"
+];
+
+const stars=[],state=[];
+for(let i=0;i<20;i++){
+  const s=document.createElement('div');
+  s.className='star';
+  s.style.setProperty('--c',colors[i]);
+  s.innerHTML=`<svg viewBox="0 0 24 24"><path d="M12 2l2.9 6.6 7.1.6-5.3 4.6 1.6 7-6.3-3.7-6.3 3.7 1.6-7-5.3-4.6 7.1-.6z"/></svg>`;
+  s.onclick=()=>{overlay.classList.add('active');card.innerHTML=wishes[i].replace(/\n/g,"<br>")};
+  jar.appendChild(s);
+  stars.push(s);
+  state.push({x:Math.random()*160+30,y:Math.random()*220+90,vx:Math.random()*1.4-.7,vy:Math.random()*1.4-.7});
+}
+function animate(){
+  const w=jar.clientWidth-44,h=jar.clientHeight-44;
+  state.forEach((s,i)=>{
+    s.x+=s.vx;s.y+=s.vy;s.vx*=.988;s.vy*=.988;
+    if(s.x<=0||s.x>=w)s.vx*=-1;
+    if(s.y<=90||s.y>=h)s.vy*=-1;
+    stars[i].style.transform=`translate3d(${s.x}px,${s.y}px,0)`;
+  });
+  requestAnimationFrame(animate);
+}
+animate();
+shakeBtn.onclick=()=>state.forEach(s=>{s.vx+=(Math.random()*2-1)*1.8;s.vy+=(Math.random()*2-1)*1.8});
+</script>
+
+</body>
+</html>
